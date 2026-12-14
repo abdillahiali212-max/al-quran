@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al-Quran | The Holy Quran</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>☪ AL-QURAN</h1>
+  <p>CREATED BY ABDALLIKHAM</p>
+  <p>Your daily connection with the Holy Quran</p>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h2>
+    <h3>Read. Reflect. Remember Allah.</h3>
+    <p>Explore the Holy Quran with Arabic text and translations.</p>
+  </section>
+
+  <section class="surahs">
+    <h2>📖 The Holy Quran</h2>
+    <input id="search" placeholder="Search Surah...">
+    <div id="surah-list">Loading Surahs...</div>
+  </section>
+
+  <section class="video-studio" id="video-studio">
+    <h2>🎬 AL-QURAN VIDEO STUDIO</h2>
+    <p>Create beautiful Quran videos with Arabic verses and translations.</p>
+
+    <label for="studio-surah">Choose Surah</label>
+    <select id="studio-surah">
+      <option value="">Loading Surahs...</option>
+    </select>
+
+    <label for="ayah-from">From Ayah</label>
+    <select id="ayah-from" disabled>
+      <option value="">Choose starting Ayah</option>
+    </select>
+
+    <label for="ayah-to">To Ayah</label>
+    <select id="ayah-to" disabled>
+      <option value="">Choose ending Ayah</option>
+    </select>
+
+    <label for="reciter-search">🔎 Search 1,315 Reciters</label>
+    <input
+      type="search"
+      id="reciter-search"
+      placeholder="Search reciters in Arabic or English..."
+    >
+    <div id="reciter-results" aria-live="polite"></div>
+
+    <h3>⭐ Popular Reciters</h3>
+    <div id="popular-reciters"></div>
+
+    <label for="studio-reciter">Choose Reciter</label>
+    <select id="studio-reciter">
+      <option value="ar.alafasy">Mishary Rashid Alafasy</option>
+      <option value="alaa-aql|hafs-an-asim">Alaa Aql (علاء عقل)</option>
+    </select>
+
+    <label for="studio-style">Choose Recitation Style</label>
+    <select id="studio-style">
+      <option value="">Select a reciter first</option>
+    </select>
+
+    <label>🎧 Selected Reciter Audio</label>
+    <audio id="studio-audio" controls preload="none">
+      Your browser does not support audio.
+    </audio>
+    <p id="audio-credit">Select a Surah and reciter to listen.</p>
+
+    <label for="video-format">Video Format</label>
+    <select id="video-format">
+      <option value="portrait">YouTube Shorts (9:16)</option>
+      <option value="landscape">YouTube Landscape (16:9)</option>
+    </select>
+
+    <label for="background-preset">Choose Built-in Background</label>
+    <select id="background-preset">
+      <option value="night">🌌 Beautiful Night Sky</option>
+      <option value="mountains">🏔️ Mountains</option>
+      <option value="ocean">🌊 Ocean</option>
+      <option value="nature">🌿 Green Nature</option>
+      <option value="desert">🏜️ Golden Desert</option>
+    </select>
+
+    <label for="background-upload">Optional: Upload Your Own Image</label>
+    <input type="file" id="background-upload" accept="image/*">
+
+    <label for="background-video-upload">Upload Your Own Background Video</label>
+    <input type="file" id="background-video-upload" accept="video/mp4,video/webm,video/*">
+
+
+    <div id="video-preview">
+      <h3>☪ AL-QURAN</h3>
+      <p>Arabic Quran verses will appear here.</p>
+      <p>English translation will appear here.</p>
+      <small>CREATED BY ABDALLIKHAM</small>
+    </div>
+
+    <button id="preview-video" type="button">Preview Video</button>
+  </section>
+
+</main>
+
+<footer>
+  <h3>☪ AL-QURAN</h3>
+  <p>Created by ABDALLIKHAM</p>
+  <p>A Free Islamic Quran Platform</p>
+  <p>Read • Listen • Reflect</p>
+  <p>© 2026 AL-QURAN</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+*.save
+.DS_Store
+
+backup-*/
+*-before-*.js
+*-before-*.html
+*-before-*.css
+
+exports/*

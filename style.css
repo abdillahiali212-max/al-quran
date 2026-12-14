@@ -1,0 +1,252 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #071426;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 25px 12px;
+  background: #102a46;
+  border-bottom: 2px solid #d5ae57;
+}
+
+header h1 {
+  color: #e5bd64;
+  letter-spacing: 3px;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 15px;
+  background: linear-gradient(135deg, #102e4a, #071426);
+}
+
+.hero h2 {
+  color: #e5bd64;
+  font-size: 30px;
+  line-height: 1.8;
+  direction: rtl;
+}
+
+.hero h3 {
+  color: #e5bd64;
+}
+
+.surahs {
+  max-width: 850px;
+  margin: auto;
+  padding: 25px 15px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #d5ae57;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.surah-card {
+  background: #102a46;
+  border: 1px solid #294b69;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+
+.surah-card button {
+  background: #d5ae57;
+  color: #071426;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.ayah {
+  background: #102a46;
+  margin: 15px 0;
+  padding: 20px;
+  border-radius: 10px;
+  line-height: 2;
+}
+
+.arabic {
+  font-size: 25px;
+  text-align: right;
+  direction: rtl;
+  line-height: 2.2;
+  color: #f1d58e;
+}
+
+.translation {
+  color: #d5dce5;
+  line-height: 1.8;
+}
+
+button {
+  cursor: pointer;
+}
+
+audio {
+  width: 100%;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  background: #102a46;
+  color: #d5ae57;
+}
+
+/* Creator branding */
+header p:first-of-type {
+  color: #e5bd64;
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+/* Website footer */
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  background: #102a46;
+  border-top: 2px solid #d5ae57;
+  color: #d5ae57;
+}
+
+footer h3 {
+  color: #e5bd64;
+  letter-spacing: 3px;
+  font-size: 22px;
+}
+
+footer p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+
+/* AL-QURAN VIDEO STUDIO */
+.video-studio {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 25px 18px;
+  background: #102a46;
+  border: 1px solid #d5ae57;
+  border-radius: 14px;
+}
+
+.video-studio h2 {
+  color: #e5bd64;
+  text-align: center;
+}
+
+.video-studio label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #e5bd64;
+  font-weight: bold;
+}
+
+.video-studio select,
+.video-studio input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+#video-preview {
+  aspect-ratio: 9 / 16;
+  max-width: 300px;
+  margin: 25px auto;
+  padding: 25px 15px;
+  background: linear-gradient(145deg, #183d5b, #071426);
+  border: 2px solid #d5ae57;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#video-preview h3,
+#video-preview small {
+  color: #e5bd64;
+}
+
+#video-preview p {
+  line-height: 1.8;
+}
+
+#preview-video {
+  display: block;
+  margin: auto;
+  padding: 14px 25px;
+  background: #d5ae57;
+  color: #071426;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* LIVE RECITER SEARCH */
+#reciter-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.reciter-result {
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  background: #0b1630;
+  color: #00d9ff;
+  border: 1px solid #087cff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.reciter-result:hover {
+  background: #183d5b;
+}
+
+.reciter-empty {
+  color: #aaa;
+  padding: 8px;
+}
+
+/* POPULAR RECITERS */
+#popular-reciters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 20px;
+}
+
+.popular-reciter {
+  padding: 11px 15px;
+  background: #0b1630;
+  color: #00d9ff;
+  border: 1px solid #087cff;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.popular-reciter:hover {
+  background: #183d5b;
+}
