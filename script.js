@@ -114,6 +114,27 @@ function showSurahs(surahs) {
   });
 }
 
+
+function updateSurahSEO(number) {
+  const surah = allSurahs.find(
+    item => item.number === Number(number)
+  );
+
+  if (!surah) return;
+
+  document.title =
+    `${surah.englishName} (${surah.name}) | AL-QURAN`;
+
+  const description =
+    `Read Surah ${surah.englishName} (${surah.name}) online with Arabic text, English translation, and audio recitation.`;
+
+  let meta = document.querySelector('meta[name="description"]');
+
+  if (meta) {
+    meta.setAttribute("content", description);
+  }
+}
+
 async function loadSurah(number, updateURL = true) {
   number = Number(number);
 
@@ -124,6 +145,9 @@ async function loadSurah(number, updateURL = true) {
   if (updateURL) {
     history.pushState({ surah: number }, "", `${location.pathname}?surah=${number}`);
   }
+
+  updateSurahSEO(number);
+
   list.textContent = "Loading Surah...";
 
   try {
@@ -504,6 +528,17 @@ window.addEventListener("popstate", () => {
     loadSurah(number, false);
   } else {
     showSurahs(allSurahs);
+
+    document.title = "AL-QURAN | Read the Holy Quran Online";
+
+    const meta = document.querySelector('meta[name="description"]');
+
+    if (meta) {
+      meta.setAttribute(
+        "content",
+        "Read the Holy Quran online for free. Explore Quran chapters, Arabic verses, English translations, and beautiful audio recitations."
+      );
+    }
   }
 });
 
