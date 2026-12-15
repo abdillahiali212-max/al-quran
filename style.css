@@ -250,3 +250,14 @@ footer p {
 .popular-reciter:hover {
   background: #183d5b;
 }
+
+/* AL-QURAN WEBSITE LOGO */
+.site-logo {
+  display: block;
+  width: 160px;
+  max-width: 80%;
+  height: auto;
+  margin: 20px auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
