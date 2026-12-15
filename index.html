@@ -128,6 +128,13 @@
       <option value="desert">🏜️ Golden Desert</option>
     </select>
 
+    <label for="nature-video-select">🌿 Choose Online Nature Video</label>
+    <select id="nature-video-select">
+      <option value="">Loading nature videos...</option>
+    </select>
+    <p id="nature-video-status">Finding online nature videos...</p>
+    <small id="nature-video-credit"></small>
+
     <label for="background-upload">Optional: Upload Your Own Image</label>
     <input type="file" id="background-upload" accept="image/*">
 
@@ -137,12 +144,27 @@
 
     <div id="video-preview">
       <h3>☪ AL-QURAN</h3>
-      <p>Arabic Quran verses will appear here.</p>
-      <p>English translation will appear here.</p>
-      <small>CREATED BY ABDALLIKHAM</small>
+      <div id="quran-video-overlay">
+        <h3 id="overlay-surah-title">☪ AL-QURAN</h3>
+        <p id="overlay-arabic">Arabic Quran verses will appear here.</p>
+        <p id="overlay-translation">English translation will appear here.</p>
+        <small id="overlay-ayah-number">CREATED BY ABDALLIKHAM</small>
+      </div>
     </div>
 
     <button id="preview-video" type="button">Preview Video</button>
+
+    <button id="export-video" type="button">
+      🎬 Export & Download Video
+    </button>
+
+    <p id="export-status" role="status">
+      Select your Quran verses and background before exporting.
+    </p>
+
+    <div id="export-support-status" role="status">
+      Checking video export support...
+    </div>
   </section>
 
 </main>
@@ -156,5 +178,6 @@
 </footer>
 
 <script src="script.js"></script>
+<script src="export.js"></script>
 </body>
 </html>

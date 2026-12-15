@@ -261,3 +261,99 @@ footer p {
   object-fit: contain;
   border-radius: 12px;
 }
+
+/* AL-QURAN VIDEO TEXT OVERLAY */
+#quran-video-overlay {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 18px 12px;
+  box-sizing: border-box;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 2px 5px #000000;
+  background: transparent;
+  border-radius: 12px;
+}
+
+#overlay-surah-title {
+  color: #e5bd64;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+
+#overlay-arabic {
+  direction: rtl;
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 15px 0;
+}
+
+#overlay-translation {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 15px 0;
+}
+
+#overlay-ayah-number {
+  display: block;
+  color: #e5bd64;
+  margin-top: 18px;
+}
+
+#video-preview.landscape {
+  aspect-ratio: 16 / 9;
+  max-width: 600px;
+}
+
+#video-preview.portrait {
+  aspect-ratio: 9 / 16;
+  max-width: 300px;
+}
+
+
+/* ONLINE NATURE VIDEO SELECTOR */
+#nature-video-select {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+#nature-video-status,
+#nature-video-credit {
+  display: block;
+  color: #00d9ff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+
+
+/* AL-QURAN VIDEO EXPORT CONTROLS */
+#export-video {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 14px auto;
+  padding: 15px;
+  background: #087cff;
+  color: #ffffff;
+  border: 1px solid #00d9ff;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+#export-video:disabled {
+  opacity: 0.6;
+}
+
+#export-status {
+  text-align: center;
+  color: #00d9ff;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}

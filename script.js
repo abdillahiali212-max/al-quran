@@ -553,7 +553,7 @@ if (videoUpload && imageUpload && previewBox) {
   const imagePreview = document.createElement("img");
 
   videoPlayer.id = "background-video-preview";
-  videoPlayer.controls = true;
+  videoPlayer.controls = false;
   videoPlayer.muted = true;
   videoPlayer.loop = true;
   videoPlayer.playsInline = true;
@@ -651,4 +651,574 @@ if (videoUpload && imageUpload && previewBox) {
     imagePreview.src = currentImageURL;
     imagePreview.style.display = "block";
   });
+
+  // ONLINE NATURE VIDEO CATALOGUE: Wikimedia Commons
+  const natureSelect = document.getElementById("nature-video-select");
+  const natureStatus = document.getElementById("nature-video-status");
+  const natureCredit = document.getElementById("nature-video-credit");
+
+  if (natureSelect && natureStatus) {
+    async function loadNatureVideos() {
+      natureStatus.textContent = "Loading nature videos from Wikimedia Commons...";
+      natureSelect.disabled = true;
+
+      try {
+        const videos = [];
+        let continuation = null;
+
+        const sceneryWords = [
+          "nature", "forest", "tree", "woodland", "waterfall",
+          "water", "river", "lake", "ocean", "sea", "beach",
+          "coast", "wave", "mountain", "hill", "valley",
+          "landscape", "sunset", "sunrise", "sky", "cloud",
+          "flower", "garden", "meadow", "rain", "snow",
+          "autumn", "spring", "field", "island"
+        ];
+
+        const excludeWords = [
+          "animal", "lion", "alpaca", "swan", "bee",
+          "damselfly", "insect", "cable car"
+        ];
+
+        while (videos.length < 30) {
+          const params = new URLSearchParams({
+            action: "query",
+            generator: "categorymembers",
+            gcmtitle: "Category:Videos_of_nature",
+            gcmtype: "file",
+            gcmlimit: "50",
+            prop: "imageinfo",
+            iiprop: "url|mime|extmetadata",
+            format: "json",
+            origin: "*"
+          });
+
+          if (continuation) {
+            params.set("gcmcontinue", continuation);
+          }
+
+          const response = await fetch(
+            "https://commons.wikimedia.org/w/api.php?" + params
+          );
+
+          if (!response.ok) {
+            throw new Error("Nature catalogue request failed.");
+          }
+
+          const data = await response.json();
+          const pages = Object.values(data.query?.pages || {});
+
+          for (const page of pages) {
+            const info = page.imageinfo?.[0];
+            if (!info || !info.url) continue;
+
+            if (!["video/webm", "video/ogg", "video/mp4"].includes(info.mime)) {
+              continue;
+            }
+
+            const title = page.title.replace("File:", "");
+            const lowerTitle = title.toLowerCase();
+
+            if (!sceneryWords.some(word => lowerTitle.includes(word))) continue;
+            if (excludeWords.some(word => lowerTitle.includes(word))) continue;
+
+            const metadata = info.extmetadata || {};
+
+            videos.push({
+              title,
+              url: info.url,
+              page: info.descriptionurl || "",
+              creator: metadata.Artist?.value || "Creator not listed",
+              license: metadata.LicenseShortName?.value || "Check file licence"
+            });
+
+            if (videos.length >= 30) break;
+          }
+
+          continuation = data.continue?.gcmcontinue || null;
+          if (!continuation) break;
+        }
+        if (!videos.length) {
+          throw new Error("No compatible nature videos were found.");
+        }
+
+        natureSelect.replaceChildren();
+
+        const firstOption = document.createElement("option");
+        firstOption.value = "";
+        firstOption.textContent = "Choose a nature video";
+        natureSelect.appendChild(firstOption);
+
+        videos.forEach((item, index) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = `${index + 1}. ${item.title}`;
+          natureSelect.appendChild(option);
+        });
+
+        natureStatus.textContent =
+          `${videos.length} online nature videos found.`;
+
+        natureSelect.disabled = false;
+
+        natureSelect.addEventListener("change", () => {
+          const item = videos[Number(natureSelect.value)];
+          if (!item || !item.url) return;
+
+          imageUpload.value = "";
+          videoUpload.value = "";
+
+          imagePreview.style.display = "none";
+          imagePreview.removeAttribute("src");
+
+          if (currentImageURL) {
+            URL.revokeObjectURL(currentImageURL);
+            currentImageURL = null;
+          }
+
+          if (currentVideoURL) {
+            URL.revokeObjectURL(currentVideoURL);
+            currentVideoURL = null;
+          }
+
+          videoPlayer.pause();
+          videoPlayer.src = item.url;
+          videoPlayer.style.display = "block";
+          videoPlayer.load();
+
+          videoPlayer.play().catch(() => {
+            natureStatus.textContent =
+              "Video selected. Press play in the preview.";
+          });
+
+          natureStatus.textContent = "Selected: " + item.title;
+
+          if (natureCredit) {
+            natureCredit.textContent =
+              "Creator: " + item.creator +
+              " | Licence: " + item.license;
+          }
+        });
+
+      } catch (error) {
+        console.error("Nature video catalogue:", error);
+        natureStatus.textContent =
+          "Unable to load online nature videos. Please try again later.";
+        natureSelect.disabled = false;
+      }
+    }
+
+    loadNatureVideos();
+  }
+
+  // BUILT-IN BACKGROUND PRESETS
+  const backgroundPreset = document.getElementById("background-preset");
+
+  const presetBackgrounds = {
+    night: "linear-gradient(145deg, #10284b, #020817)",
+    mountains: "linear-gradient(145deg, #71899b, #172d42)",
+    ocean: "linear-gradient(145deg, #087caa, #031b39)",
+    nature: "linear-gradient(145deg, #39764a, #071d12)",
+    desert: "linear-gradient(145deg, #c18b48, #432817)"
+  };
+
+  if (backgroundPreset) {
+    backgroundPreset.addEventListener("change", () => {
+      const background = presetBackgrounds[backgroundPreset.value];
+      if (!background) return;
+
+      // Clear uploaded backgrounds when choosing a built-in preset.
+      imageUpload.value = "";
+      videoUpload.value = "";
+
+      videoPlayer.pause();
+      videoPlayer.style.display = "none";
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+
+      imagePreview.style.display = "none";
+      imagePreview.removeAttribute("src");
+
+      if (currentVideoURL) {
+        URL.revokeObjectURL(currentVideoURL);
+        currentVideoURL = null;
+      }
+
+      if (currentImageURL) {
+        URL.revokeObjectURL(currentImageURL);
+        currentImageURL = null;
+      }
+
+      previewBox.style.background = background;
+    });
+
+    // Apply the initially selected preset.
+    previewBox.style.background =
+      presetBackgrounds[backgroundPreset.value] ||
+      presetBackgrounds.night;
+  }
+
 }
+
+
+/* AL-QURAN VIDEO STUDIO: Quran text overlay */
+
+const overlaySurahTitle = document.getElementById("overlay-surah-title");
+const overlayArabic = document.getElementById("overlay-arabic");
+const overlayTranslation = document.getElementById("overlay-translation");
+const overlayAyahNumber = document.getElementById("overlay-ayah-number");
+const previewButton = document.getElementById("preview-video");
+const videoFormat = document.getElementById("video-format");
+
+async function updateQuranVideoOverlay() {
+  if (
+    !studioSurah ||
+    !overlaySurahTitle ||
+    !overlayArabic ||
+    !overlayTranslation ||
+    !overlayAyahNumber
+  ) return;
+
+  const surahNumber = Number(studioSurah.value);
+  const ayahFrom = Number(document.getElementById("ayah-from")?.value);
+  const ayahTo = Number(document.getElementById("ayah-to")?.value);
+
+  if (!surahNumber || !ayahFrom || !ayahTo || ayahFrom > ayahTo) {
+    overlayArabic.textContent = "Please select a valid Ayah range.";
+    overlayTranslation.textContent = "";
+    return;
+  }
+
+  overlayArabic.textContent = "Loading Arabic Quran text...";
+  overlayTranslation.textContent = "Loading English translation...";
+
+  try {
+    const response = await fetch(
+      `${API}/surah/${surahNumber}/editions/quran-uthmani,en.sahih`
+    );
+
+    if (!response.ok) {
+      throw new Error("Quran text could not be loaded.");
+    }
+
+    const result = await response.json();
+    const editions = result.data;
+
+    if (!Array.isArray(editions) || editions.length < 2) {
+      throw new Error("Unexpected Quran API response.");
+    }
+
+    const arabicEdition = editions[0];
+    const englishEdition = editions[1];
+
+    const arabicAyahs = arabicEdition.ayahs.filter(
+      ayah => ayah.numberInSurah >= ayahFrom &&
+              ayah.numberInSurah <= ayahTo
+    );
+
+    const englishAyahs = englishEdition.ayahs.filter(
+      ayah => ayah.numberInSurah >= ayahFrom &&
+              ayah.numberInSurah <= ayahTo
+    );
+
+    if (!arabicAyahs.length || arabicAyahs.length !== englishAyahs.length) {
+      throw new Error("Selected Ayahs are unavailable.");
+    }
+
+    const surahInfo = allSurahs.find(
+      surah => surah.number === surahNumber
+    );
+
+    overlaySurahTitle.textContent =
+      `${surahNumber}. ${surahInfo?.englishName || "Surah"} — ${surahInfo?.name || ""}`;
+
+    overlayArabic.textContent = arabicAyahs
+      .map(ayah => `${ayah.text} ۝${ayah.numberInSurah}`)
+      .join(" ");
+
+    overlayTranslation.textContent = englishAyahs
+      .map(ayah => `${ayah.text} (${ayah.numberInSurah})`)
+      .join(" ");
+
+    overlayAyahNumber.textContent =
+      `Ayahs ${ayahFrom}–${ayahTo} | CREATED BY ABDALLIKHAM`;
+
+  } catch (error) {
+    console.error("Quran overlay error:", error);
+    overlayArabic.textContent = "Unable to load Quran text. Please try again.";
+    overlayTranslation.textContent = "";
+  }
+}
+
+if (previewButton) {
+  previewButton.addEventListener("click", updateQuranVideoOverlay);
+}
+
+if (studioSurah) {
+  studioSurah.addEventListener("change", updateQuranVideoOverlay);
+}
+
+["ayah-from", "ayah-to"].forEach(id => {
+  const selector = document.getElementById(id);
+
+  if (selector) {
+    selector.addEventListener("change", updateQuranVideoOverlay);
+  }
+});
+
+if (videoFormat && previewBox) {
+  function updateVideoPreviewFormat() {
+    previewBox.classList.remove("portrait", "landscape");
+    previewBox.classList.add(videoFormat.value);
+  }
+
+  videoFormat.addEventListener("change", updateVideoPreviewFormat);
+  updateVideoPreviewFormat();
+}
+
+
+/* AL-QURAN: SYNCHRONIZED AYAH AUDIO PLAYER */
+
+let synchronizedAyahs = [];
+let synchronizedIndex = -1;
+let synchronizedActive = false;
+let synchronizedRequest = 0;
+
+// Replace the Preview button to remove its old click listener.
+const synchronizedPreviewButton = previewButton
+  ? previewButton.cloneNode(true)
+  : null;
+
+if (previewButton && synchronizedPreviewButton) {
+  previewButton.replaceWith(synchronizedPreviewButton);
+}
+
+function displaySynchronizedAyah(index) {
+  const ayah = synchronizedAyahs[index];
+
+  if (!ayah) return;
+
+  overlayArabic.textContent =
+    `${ayah.arabic} ۝${ayah.number}`;
+
+  overlayTranslation.textContent =
+    ayah.translation;
+
+  overlayAyahNumber.textContent =
+    `Ayah ${ayah.number} | CREATED BY ABDALLIKHAM`;
+}
+
+async function playSynchronizedAyah(index) {
+  if (!synchronizedActive || !studioAudio) return;
+
+  if (index >= synchronizedAyahs.length) {
+    synchronizedActive = false;
+    overlayAyahNumber.textContent =
+      "Selected Ayah range completed.";
+    return;
+  }
+
+  synchronizedIndex = index;
+
+  const ayah = synchronizedAyahs[index];
+
+  displaySynchronizedAyah(index);
+
+  studioAudio.pause();
+  studioAudio.src = ayah.audio;
+  studioAudio.load();
+
+  try {
+    await studioAudio.play();
+  } catch (error) {
+    console.warn("Audio playback needs user interaction:", error);
+
+    overlayAyahNumber.textContent =
+      `Ayah ${ayah.number} loaded. Press Play to continue.`;
+  }
+}
+
+async function startSynchronizedAyahPlayer() {
+  if (!studioSurah || !studioReciter || !studioAudio) return;
+
+  if (studioReciter.value !== "ar.alafasy") {
+    overlayAyahNumber.textContent =
+      "Synchronized playback currently supports Mishary Alafasy.";
+    return;
+  }
+
+  const request = ++synchronizedRequest;
+
+  const surahNumber = Number(studioSurah.value);
+  const ayahFrom = Number(
+    document.getElementById("ayah-from")?.value
+  );
+  const ayahTo = Number(
+    document.getElementById("ayah-to")?.value
+  );
+
+  if (
+    !surahNumber ||
+    !ayahFrom ||
+    !ayahTo ||
+    ayahFrom > ayahTo
+  ) {
+    overlayArabic.textContent = "Please select a valid Ayah range.";
+    overlayTranslation.textContent = "";
+    return;
+  }
+
+  synchronizedActive = false;
+  studioAudio.pause();
+
+  overlayArabic.textContent = "Loading Quran Ayahs...";
+  overlayTranslation.textContent = "Preparing recitation...";
+
+  try {
+    const [textResponse, audioResponse] = await Promise.all([
+      fetch(
+        `${API}/surah/${surahNumber}/editions/quran-uthmani,en.sahih`
+      ),
+      fetch(
+        `${API}/surah/${surahNumber}/ar.alafasy`
+      )
+    ]);
+
+    if (!textResponse.ok || !audioResponse.ok) {
+      throw new Error("Unable to load Quran data.");
+    }
+
+    const textResult = await textResponse.json();
+    const audioResult = await audioResponse.json();
+
+    if (request !== synchronizedRequest) return;
+
+    const editions = textResult.data;
+    const audioAyahs = audioResult.data?.ayahs;
+
+    if (
+      !Array.isArray(editions) ||
+      editions.length < 2 ||
+      !Array.isArray(audioAyahs)
+    ) {
+      throw new Error("Unexpected Quran API response.");
+    }
+
+    const arabicAyahs = editions[0].ayahs;
+    const englishAyahs = editions[1].ayahs;
+
+    synchronizedAyahs = arabicAyahs
+      .filter(a => a.numberInSurah >= ayahFrom &&
+                   a.numberInSurah <= ayahTo)
+      .map(arabic => {
+        const english = englishAyahs.find(
+          a => a.numberInSurah === arabic.numberInSurah
+        );
+
+        const audio = audioAyahs.find(
+          a => a.numberInSurah === arabic.numberInSurah
+        );
+
+        if (!english || !audio?.audio) return null;
+
+        return {
+          number: arabic.numberInSurah,
+          arabic: arabic.text,
+          translation: english.text,
+          audio: audio.audio
+        };
+      })
+      .filter(Boolean);
+
+    if (synchronizedAyahs.length !== ayahTo - ayahFrom + 1) {
+      throw new Error("Some selected Ayahs are unavailable.");
+    }
+
+    const surahInfo = allSurahs.find(
+      surah => surah.number === surahNumber
+    );
+
+    overlaySurahTitle.textContent =
+      `${surahNumber}. ${surahInfo?.englishName || "Surah"} — ${surahInfo?.name || ""}`;
+
+    synchronizedActive = true;
+
+    if (audioCredit) {
+      audioCredit.textContent =
+        "Mishary Rashid Alafasy — Individual Ayah recitation";
+    }
+
+    await playSynchronizedAyah(0);
+
+  } catch (error) {
+    console.error("Synchronized player error:", error);
+
+    synchronizedActive = false;
+
+    overlayArabic.textContent =
+      "Unable to load synchronized Ayah playback.";
+
+    overlayTranslation.textContent = "";
+  }
+}
+
+// Move to the next Ayah when the current audio finishes.
+if (studioAudio) {
+  studioAudio.addEventListener("ended", () => {
+    if (!synchronizedActive) return;
+
+    const nextIndex = synchronizedIndex + 1;
+
+    if (nextIndex < synchronizedAyahs.length) {
+      playSynchronizedAyah(nextIndex);
+    } else {
+      synchronizedActive = false;
+
+      overlayAyahNumber.textContent =
+        "Selected Ayah range completed.";
+    }
+  });
+}
+
+// Start synchronized playback using the Preview button.
+if (synchronizedPreviewButton) {
+  synchronizedPreviewButton.addEventListener(
+    "click",
+    startSynchronizedAyahPlayer
+  );
+}
+
+
+// AL-QURAN: Browser export compatibility check
+(() => {
+  const status = document.getElementById("export-support-status");
+  if (!status) return;
+
+  const formats = [
+    "video/mp4",
+    "video/mp4;codecs=h264,aac",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+
+  const supported = formats.filter(type =>
+    window.MediaRecorder &&
+    MediaRecorder.isTypeSupported(type)
+  );
+
+  const canvasCapture =
+    typeof HTMLCanvasElement !== "undefined" &&
+    typeof HTMLCanvasElement.prototype.captureStream === "function";
+
+  const audioCapture =
+    !!(window.AudioContext || window.webkitAudioContext);
+
+  status.textContent =
+    "Export support — Canvas: " +
+    (canvasCapture ? "Yes" : "No") +
+    " | Audio: " +
+    (audioCapture ? "Yes" : "No") +
+    " | Formats: " +
+    (supported.join(", ") || "None detected");
+})();
