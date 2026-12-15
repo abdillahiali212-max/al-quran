@@ -36,6 +36,14 @@ async function loadSurahs() {
 
     showSurahs(allSurahs);
 
+    const requestedSurah = Number(
+      new URLSearchParams(location.search).get("surah")
+    );
+
+    if (requestedSurah >= 1 && requestedSurah <= 114) {
+      await loadSurah(requestedSurah, false);
+    }
+
   } catch (error) {
     list.textContent =
       "Unable to load Quran. Check your internet connection.";
@@ -106,7 +114,16 @@ function showSurahs(surahs) {
   });
 }
 
-async function loadSurah(number) {
+async function loadSurah(number, updateURL = true) {
+  number = Number(number);
+
+  if (!Number.isInteger(number) || number < 1 || number > 114) {
+    return;
+  }
+
+  if (updateURL) {
+    history.pushState({ surah: number }, "", `${location.pathname}?surah=${number}`);
+  }
   list.textContent = "Loading Surah...";
 
   try {
@@ -160,7 +177,10 @@ async function loadSurah(number) {
 
     const back = document.createElement("button");
     back.textContent = "← Back to Surahs";
-    back.addEventListener("click", () => showSurahs(allSurahs));
+    back.addEventListener("click", () => {
+      history.pushState({}, "", location.pathname);
+      showSurahs(allSurahs);
+    });
 
     list.prepend(back);
 
@@ -184,53 +204,6 @@ search.addEventListener("input", () => {
 
 loadSurahs();
 
-// AL-QURAN: Personal background video preview
-const videoUpload = document.getElementById("background-video-upload");
-const previewBox = document.getElementById("video-preview");
-
-if (videoUpload && previewBox) {
-  const videoPlayer = document.createElement("video");
-
-  videoPlayer.id = "background-video-preview";
-  videoPlayer.controls = true;
-  videoPlayer.muted = true;
-  videoPlayer.loop = true;
-  videoPlayer.playsInline = true;
-  videoPlayer.style.width = "100%";
-  videoPlayer.style.height = "100%";
-  videoPlayer.style.objectFit = "cover";
-  videoPlayer.style.borderRadius = "10px";
-  videoPlayer.style.display = "none";
-
-  previewBox.prepend(videoPlayer);
-
-  let currentVideoURL = null;
-
-  videoUpload.addEventListener("change", () => {
-    const file = videoUpload.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("video/")) {
-      alert("Please select a video file.");
-      videoUpload.value = "";
-      return;
-    }
-
-    if (currentVideoURL) {
-      URL.revokeObjectURL(currentVideoURL);
-    }
-
-    currentVideoURL = URL.createObjectURL(file);
-    videoPlayer.src = currentVideoURL;
-    videoPlayer.style.display = "block";
-    videoPlayer.load();
-
-    videoPlayer.play().catch(() => {
-      console.log("Press play to preview your video.");
-    });
-  });
-}
 
 // AL-QURAN VIDEO STUDIO: Dynamic Reciter System
 const studioSurah = document.getElementById("studio-surah");
@@ -520,3 +493,127 @@ if (reciterSearch) {
 }
 
 loadReciterCatalogue();
+
+
+window.addEventListener("popstate", () => {
+  const number = Number(
+    new URLSearchParams(location.search).get("surah")
+  );
+
+  if (number >= 1 && number <= 114) {
+    loadSurah(number, false);
+  } else {
+    showSurahs(allSurahs);
+  }
+});
+
+
+// AL-QURAN: Coordinated image and video background previews
+const videoUpload = document.getElementById("background-video-upload");
+const imageUpload = document.getElementById("background-upload");
+const previewBox = document.getElementById("video-preview");
+
+if (videoUpload && imageUpload && previewBox) {
+  const videoPlayer = document.createElement("video");
+  const imagePreview = document.createElement("img");
+
+  videoPlayer.id = "background-video-preview";
+  videoPlayer.controls = true;
+  videoPlayer.muted = true;
+  videoPlayer.loop = true;
+  videoPlayer.playsInline = true;
+  videoPlayer.style.width = "100%";
+  videoPlayer.style.height = "100%";
+  videoPlayer.style.objectFit = "cover";
+  videoPlayer.style.borderRadius = "10px";
+  videoPlayer.style.position = "absolute";
+  videoPlayer.style.inset = "0";
+  videoPlayer.style.zIndex = "1";
+  videoPlayer.style.display = "none";
+
+  imagePreview.id = "background-image-preview";
+  imagePreview.alt = "Custom Quran video background";
+  imagePreview.style.width = "100%";
+  imagePreview.style.height = "100%";
+  imagePreview.style.objectFit = "cover";
+  imagePreview.style.position = "absolute";
+  imagePreview.style.inset = "0";
+  imagePreview.style.borderRadius = "10px";
+  imagePreview.style.zIndex = "1";
+  imagePreview.style.display = "none";
+
+  previewBox.style.position = "relative";
+  previewBox.style.overflow = "hidden";
+  previewBox.prepend(videoPlayer);
+  previewBox.prepend(imagePreview);
+
+  let currentVideoURL = null;
+  let currentImageURL = null;
+
+  videoUpload.addEventListener("change", () => {
+    const file = videoUpload.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+      alert("Please select a video file.");
+      videoUpload.value = "";
+      return;
+    }
+
+    // Clear the image preview and its selected file.
+    imageUpload.value = "";
+    imagePreview.style.display = "none";
+    imagePreview.removeAttribute("src");
+
+    if (currentImageURL) {
+      URL.revokeObjectURL(currentImageURL);
+      currentImageURL = null;
+    }
+
+    // Replace the previous video.
+    if (currentVideoURL) {
+      URL.revokeObjectURL(currentVideoURL);
+    }
+
+    currentVideoURL = URL.createObjectURL(file);
+    videoPlayer.src = currentVideoURL;
+    videoPlayer.style.display = "block";
+    videoPlayer.load();
+
+    videoPlayer.play().catch(() => {
+      console.log("Press play to preview your video.");
+    });
+  });
+
+  imageUpload.addEventListener("change", () => {
+    const file = imageUpload.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      imageUpload.value = "";
+      return;
+    }
+
+    // Clear the video preview and its selected file.
+    videoUpload.value = "";
+    videoPlayer.pause();
+    videoPlayer.style.display = "none";
+    videoPlayer.removeAttribute("src");
+    videoPlayer.load();
+
+    if (currentVideoURL) {
+      URL.revokeObjectURL(currentVideoURL);
+      currentVideoURL = null;
+    }
+
+    // Replace the previous image.
+    if (currentImageURL) {
+      URL.revokeObjectURL(currentImageURL);
+    }
+
+    currentImageURL = URL.createObjectURL(file);
+    imagePreview.src = currentImageURL;
+    imagePreview.style.display = "block";
+  });
+}
